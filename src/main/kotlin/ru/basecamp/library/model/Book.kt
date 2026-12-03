@@ -1,20 +1,12 @@
 package ru.basecamp.library.model
 
-import ru.basecamp.library.io.BookInput
-import ru.basecamp.library.io.BookPrinter
-import ru.basecamp.library.util.Validation
-
-/**
- * Перенести все методы по пакетам (позиционные параметры) и сделать main()
- */
-
 class Book(
     val title: String,
     val author: String,
     val year: Int,
     val pages: Int,
     val price: Double,
-    val initialCopies: Int,
+    initialCopies: Int,
     val isbn: String? = null,
     val edition: String? = null,
     val originalLanguage: String? = null,
@@ -23,8 +15,6 @@ class Book(
     var copiesInStock: Int = initialCopies
         private set
     var totalLoans: Int = 0
-        private set
-    var totalPages: Int = 0
         private set
 
     init {
@@ -36,41 +26,81 @@ class Book(
         require(initialCopies >= 0) { "Количество экземпляров не может быть отрицательным" }
     }
 
-    constructor(title: String, author: String, year: Int, pages: Int, price: Double, copies: Int) :
-            this(title, author, year, pages, price, copies,
-                isbn = null, edition = null, originalLanguage = null, translator = null)
-}
+    val isAvailable: Boolean
+        get() = copiesInStock > 0
 
+    val shortTitle: String
+        get() = if (title.length > 30) title.take(27) + "..." else title
 
-fun main() {
-    val readBook = BookInput()
-    readBook.readBookData()
-
-    val printBook = BookPrinter(author = "Лев Толстой",
-        title = "Война и мир",
-        year = 1869,
-        pages = 1228,
-        price = 1500.0,
-        initialCopies = 50)
-
-    printBook.printBookCard(withFancyFrame = true)
-
-    repeat(5) { i ->
-        val ok = printBook.lend()
-        println("Выдача ${i + 1}: ${if (ok) "ок, осталось ${printBook.copiesInStock}" else "отказ"}")
+    fun lend(): Boolean {
+        if (!isAvailable) return false
+        copiesInStock--
+        totalLoans++
+        return true
     }
-    printBook.returnCopy()
-    println("После возврата: ${printBook.copiesInStock}, всего выдач: ${printBook.totalLoans}")
 
-    val validatedBook = Validation(author = "Лев Толстой",
-        title = "Война и мир",
-        year = 1869,
-        pages = 1228,
-        price = 1500.0,
-        initialCopies = 50)
+    fun returnCopy() {
+        copiesInStock++
+    }
 
-    validatedBook.isAvailable
-    validatedBook.shortTitle
-    validatedBook.cleanIsbn("1234567853333")
-    validatedBook.validateBook()
+    fun printCard(withFancyFrame: Boolean = false) {
+        val lines = buildList {
+            add("Карточка книги:")
+            add("Название: $title")
+            add("Автор: $author")
+            add("Год: $year")
+            add("Количество страниц: $pages")
+            add("Цена: $price")
+            add("Количество: $copiesInStock")
+            isbn?.let { add("ISBN: $it") }
+            originalLanguage?.let { add("Язык оригинала: $it") }
+            translator?.let { add("Переводчик: $it") }
+            edition?.let { add("Издание: $it") }
+        }
+
+        if (withFancyFrame) {
+            val width = 46
+            val inner = width - 4
+            println("╔" + "═".repeat(width - 2) + "╗")
+            lines.flatMap { it.chunked(inner) }
+                .forEach { println("║ ${it.padEnd(inner)} ║") }
+            println("╚" + "═".repeat(width - 2) + "╝")
+        } else {
+            println(lines.joinToString("\n"))
+        }
+    }
 }
+
+fun readOptional(prompt: String): String? {
+    print("$prompt (Enter, чтобы пропустить): ")
+    return readln().trim().ifBlank { null }
+}
+
+fun readBookData(): Book {
+    print("Название: ")
+    val title = readln().trim()
+    print("Автор: ")
+    val author = readln().trim()
+    print("Год: ")
+    val year = readln().trim().toInt()
+    print("Страниц: ")
+    val pages = readln().trim().toInt()
+    print("Цена: ")
+    val price = readln().trim().replace(',', '.').toDouble()
+    print("Экземпляров: ")
+    val copies = readln().trim().toInt()
+
+    return Book(
+        title = title,
+        author = author,
+        year = year,
+        pages = pages,
+        price = price,
+        initialCopies = copies,
+        isbn = readOptional("ISBN"),
+        edition = readOptional("Издание"),
+        originalLanguage = readOptional("Язык оригинала"),
+        translator = readOptional("Переводчик")
+    )
+}
+

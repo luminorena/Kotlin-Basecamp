@@ -3,10 +3,6 @@ package ru.basecamp.library.io
 class BookPrinter(val title: String, val author: String, val year: Int, val pages: Int, val price: Double, val initialCopies: Int) {
         var copiesInStock: Int = initialCopies
         private set
-        var totalLoans: Int = 0
-        private set
-        var totalPages: Int = 0
-        private set
                 init {
                     require(title.isNotBlank()) { "Название не может быть пустым" }
                     require(author.isNotBlank()) { "Автор не может быть пустым" }
@@ -16,53 +12,38 @@ class BookPrinter(val title: String, val author: String, val year: Int, val page
                     require(initialCopies >= 0) { "Количество экземпляров не может быть отрицательным" }
                 }
 
-    fun printBookCard(isbn: String? = null,
-                      originalLanguage: String? = null,
-                      translator: String? = null,
-                      edition: String? = null,
-                      withFancyFrame: Boolean = false) {
-
-        val isbn = isbn?.let { "ISBN: $isbn" } ?: ""
-        val language = originalLanguage?.let { "Язык оригинала: $originalLanguage" } ?: ""
-        val translator = translator?.let { "Переводчик: $translator" } ?: ""
-        val edition = edition?.let { "Издательство: $edition" } ?: ""
+    fun printBookCard(
+        isbn: String? = null,
+        originalLanguage: String? = null,
+        translator: String? = null,
+        edition: String? = null,
+        withFancyFrame: Boolean = false
+    ) {
+        val lines = buildList {
+            add("Карточка книги:")
+            add("Название: $title")
+            add("Автор: $author")
+            add("Год: $year")
+            add("Количество страниц: $pages")
+            add("Цена: $price")
+            add("Количество: $copiesInStock")
+            isbn?.let { add("ISBN: $it") }
+            originalLanguage?.let { add("Язык оригинала: $it") }
+            translator?.let { add("Переводчик: $it") }
+            edition?.let { add("Издание: $it") }
+        }
 
         if (withFancyFrame) {
             val width = 46
+            val inner = width - 4
 
-            println("=".repeat(width))
-            println("║ ${"Карточка книги:".padEnd(width - 4)} ║")
-            println("║ ${"Название: $title".padEnd(width - 4)} ║")
-            println("║ ${"Автор: $author".padEnd(width - 4)} ║")
-            println("║ ${"Год: $year".padEnd(width - 4)} ║")
-            println("║ ${"Количество страниц: $pages".padEnd(width - 4)} ║")
-            println("║ ${"Цена: $price".padEnd(width - 4)} ║")
-            println("║ ${"Количество: $copiesInStock".padEnd(width - 4)} ║")
-            println("=".repeat(width))
-        } else
-            println("""
-           Карточка книги:
-           Название: $title
-           Автор:$author
-           Год: $year
-           Количество страниц: $pages
-           Цена: $price
-           Количество: $copiesInStock
-           $isbn
-           $language
-           $translator
-           $edition
-           """.trimIndent()
-                .replace(Regex("\n{2,}"), "\n"))
-    }
-
-    fun lend(): Boolean {
-        if (copiesInStock <= 0) return false
-        copiesInStock--
-        totalLoans++
-        return true
-    }
-    fun returnCopy() {
-        copiesInStock++
+            println("╔" + "═".repeat(width - 2) + "╗")
+            lines
+                .flatMap { it.chunked(inner) }
+                .forEach { println("║ ${it.padEnd(inner)} ║") }
+            println("╚" + "═".repeat(width - 2) + "╝")
+        } else {
+            println(lines.joinToString("\n"))
+        }
     }
 }
