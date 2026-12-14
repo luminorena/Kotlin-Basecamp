@@ -1,41 +1,46 @@
 package ru.basecamp.library.io
 
-class BookInput {
-    fun readBookData(): List<String?> {
-        val bookData = mutableListOf<String?>()
-        print("Введите название книги: ")
-        val title: String = readln()
-        print("Введите автора: ")
-        val author: String = readln()
-        print("Введите год издания: ")
-        val year: Int = readln().toInt()
-        print("Введите количество страниц: ")
-        val pages: Int = readln().toInt()
-        print("Введите цену (руб.): ")
-        val price: Double = readln().toDouble()
-        print("Введите количество экземпляров: ")
-        val quantity: Int = readln().toInt()
+import ru.basecamp.library.model.Book
 
-        print("Введите язык оригинала")
-        val originalLanguage: String? = readlnOrNull()
-        print("Введите ФИО переводчика")
-        val translator: String? = readlnOrNull()
-        print("Введите номер издания:")
-        val edition: Int? = readln().toIntOrNull()
-        print("Введите ISBN")
-        val isbn: String? = readlnOrNull()
-        bookData.add(originalLanguage)
-        bookData.add(translator)
-        bookData.add(edition.toString())
-        bookData.add(isbn)
+fun readOptionalString(prompt: String): String? {
+    print("$prompt (Enter, чтобы пропустить): ")
+    return readln().trim().ifBlank { null }
+}
 
-        bookData.add(title)
-        bookData.add(author)
-        bookData.add(year.toString())
-        bookData.add(pages.toString())
-        bookData.add(price.toString())
-        bookData.add(quantity.toString())
-
-        return bookData
+fun readOptionalInt(prompt: String): Int? {
+    while (true) {
+        print("$prompt (Enter, чтобы пропустить): ")
+        val input = readln().trim()
+        if (input.isEmpty()) return null
+        input.toIntOrNull()?.let { return it }
+        println("Введите целое число или нажмите Enter")
     }
+}
+
+fun readBookData(): Book {
+    print("Название: ")
+    val title = readln().trim()
+    print("Автор: ")
+    val author = readln().trim()
+    print("Год: ")
+    val year = readln().trim().toInt()
+    print("Страниц: ")
+    val pages = readln().trim().toInt()
+    print("Цена: ")
+    val price = readln().trim().replace(',', '.').toDouble()
+    print("Экземпляров: ")
+    val copies = readln().trim().toInt()
+
+    return Book(
+        title = title,
+        author = author,
+        year = year,
+        pages = pages,
+        price = price,
+        initialCopies = copies,
+        isbn = readOptionalString("ISBN"),
+        edition = readOptionalInt("Издание"),
+        originalLanguage = readOptionalString("Язык оригинала"),
+        translator = readOptionalString("Переводчик")
+    )
 }

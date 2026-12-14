@@ -8,7 +8,7 @@ class Book(
     val price: Double,
     initialCopies: Int,
     val isbn: String? = null,
-    val edition: String? = null,
+    val edition: Int? = null,
     val originalLanguage: String? = null,
     val translator: String? = null
 ) {
@@ -71,36 +71,5 @@ class Book(
     }
 }
 
-fun readOptional(prompt: String): String? {
-    print("$prompt (Enter, чтобы пропустить): ")
-    return readln().trim().ifBlank { null }
-}
 
-fun readBookData(): Book {
-    print("Название: ")
-    val title = readln().trim()
-    print("Автор: ")
-    val author = readln().trim()
-    print("Год: ")
-    val year = readln().trim().toInt()
-    print("Страниц: ")
-    val pages = readln().trim().toInt()
-    print("Цена: ")
-    val price = readln().trim().replace(',', '.').toDouble()
-    print("Экземпляров: ")
-    val copies = readln().trim().toInt()
-
-    return Book(
-        title = title,
-        author = author,
-        year = year,
-        pages = pages,
-        price = price,
-        initialCopies = copies,
-        isbn = readOptional("ISBN"),
-        edition = readOptional("Издание"),
-        originalLanguage = readOptional("Язык оригинала"),
-        translator = readOptional("Переводчик")
-    )
-}
 

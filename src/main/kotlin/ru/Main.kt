@@ -1,47 +1,33 @@
-import ru.basecamp.library.io.BookInput
-import ru.basecamp.library.io.BookPrinter
+import ru.basecamp.library.io.readBookData
+import ru.basecamp.library.model.Book
 import ru.basecamp.library.util.isValidIsbn
 
 fun main() {
-    val input = BookInput()
-    val data = input.readBookData()
-
-    val originalLanguage = data[0]
-    val translator = data[1]
-    val edition = data[2]
-    val isbn = data[3]
-    val title = data[4] ?: ""
-    val author = data[5] ?: ""
-    val year = data[6]?.toIntOrNull() ?: 0
-    val pages = data[7]?.toIntOrNull() ?: 0
-    val price = data[8]?.toDoubleOrNull() ?: 0.0
-    val quantity = data[9]?.toIntOrNull() ?: 0
-
-    val book = BookPrinter(
-        title = title,
-        author = author,
-        year = year,
-        pages = pages,
-        price = price,
-        initialCopies = quantity
-    )
-
-    val isbnStatus = if (isbn.isNullOrBlank()) {
-        "не указан"
-    } else if (isValidIsbn(isbn)) {
-        "корректен"
-    } else {
-        "некорректен"
-    }
+    val book: Book = readBookData()
 
     println()
     println("Введены данные:")
+    val isbn = book.isbn
+    val isbnStatus = when {
+        isbn.isNullOrBlank() -> "не указан"
+        isValidIsbn(isbn) -> "корректен"
+        else -> "некорректен"
+    }
     println("ISBN: ${isbn ?: "—"} ($isbnStatus)")
-    book.printBookCard(
-        isbn = isbn,
-        originalLanguage = originalLanguage,
-        translator = translator,
-        edition = edition,
-        withFancyFrame = true
-    )
+
+    book.printCard()
+    book.printCard(withFancyFrame = true)
+
+    println()
+    println("Выдача книги:")
+    repeat(5) { attempt ->
+        val ok = book.lend()
+        println("Попытка ${attempt + 1}: ${if (ok) "выдана" else "нет в наличии"}")
+    }
+
+    book.returnCopy()
+    println("Возврат одного экземпляра выполнен")
+
+    println("Остаток: ${book.copiesInStock}")
+    println("Всего выдач: ${book.totalLoans}")
 }
